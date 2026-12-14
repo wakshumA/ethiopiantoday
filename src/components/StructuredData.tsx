@@ -9,7 +9,7 @@ export default function StructuredData() {
         '@id': 'https://ethiopiantoday.com/#website',
         url: 'https://ethiopiantoday.com',
         name: 'Ethiopian Today',
-        description: 'Live Ethiopian Birr exchange rates - Official CBE rates and Black Market (Parallel) rates with real-time tracking',
+        description: 'Ethiopian Birr exchange rates - official National Bank of Ethiopia rates and reported parallel-market rates, with sources and dates',
         potentialAction: {
           '@type': 'SearchAction',
           target: {
@@ -43,12 +43,12 @@ export default function StructuredData() {
         '@type': 'WebPage',
         '@id': 'https://ethiopiantoday.com/#webpage',
         url: 'https://ethiopiantoday.com',
-        name: 'Live Ethiopian Exchange Rates - Official & Black Market Rates',
+        name: 'Ethiopian Exchange Rates - Official (NBE) & Parallel Market Rates',
         isPartOf: {
           '@id': 'https://ethiopiantoday.com/#website',
         },
         inLanguage: 'en-US',
-        description: 'Track real-time Ethiopian Birr exchange rates including CBE official rates and black market (parallel) market rates. Free currency converter and economic news.',
+        description: 'Track Ethiopian Birr exchange rates including official National Bank of Ethiopia rates and reported parallel-market rates. Free currency converter and economic news.',
       },
       {
         '@type': 'BreadcrumbList',

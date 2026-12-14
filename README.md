@@ -1,43 +1,49 @@
-# Ethiopian Today
+# Ethiopia Today
 
-Modern magazine-style news website built with Next.js (App Router), TypeScript, and Tailwind CSS.
+Ethiopian exchange-rate information and news site built with Next.js App Router, TypeScript, and Tailwind CSS.
 
 ## Features
-- Sections: Top News, Economy (with live exchange rates), Technology, Politics
-- Magazine grid with featured images
-- Blog-style posts (title, summary, image)
-- Responsive, dark/light mode, modern fonts, card layouts
-- Search bar and social share (placeholder)
-- Ad spaces ready for Google AdSense
-- API routes for exchange rates (official + parallel placeholder) and blog posts
 
-## Getting Started
+- Official Ethiopian Birr rates with source and observation date.
+- Reported parallel-market USD trends and movement history.
+- NBE-published historical official rates.
+- CBE remittance bonus guidance, with a reminder to confirm current terms with providers.
+- USD/ETB currency calculator with official and reported parallel-rate options.
+- Ethiopian news, economy pages, blog, responsive layout, and light/dark themes.
 
-1. Install dependencies
+## Pages
+
+- `/` Home dashboard and news.
+- `/exchange-rates` Official rates, parallel USD trend, remittance guidance, and NBE history.
+- `/calculator` USD/ETB calculator.
+- `/economy` Economic indicators and articles.
+- `/about` Project and exchange-rate reform information.
+- `/blog` Published articles.
+
+## Rate Data
+
+- `GET /api/rates/official` uses Commercial Bank of Ethiopia rates when available and National Bank of Ethiopia rates as a fallback.
+- `GET /api/rates/parallel` returns reported parallel-market rates from ethioblackmarket.com. These are third-party reports, not official or verified rates.
+- `GET /api/rates/historical` returns the USD parallel-market trend. The upstream feed may pause or return null values; the app retains the last successful history and marks stale data in the API response.
+- `GET /api/rates/history?code=USD&days=30` returns NBE-published historical official-rate data.
+
+Parallel-market movement is shown for USD only because recent EUR and GBP source values have not been reliable. The remittance bonus range is illustrative; amounts, dates, and eligibility can vary by provider and campaign.
+
+## Development
+
+Requires Node.js 20.19.6 or a compatible supported Node 20 release.
 
 ```bash
 npm install
-```
-
-2. Run the dev server
-
-```bash
 npm run dev
 ```
 
-3. Open http://localhost:3000
+Open `http://localhost:3000`. VS Code also provides the `Next.js: dev server` task.
 
-## Exchange Rates
-- Official: mocked; replace `fetchOfficialRates` in `src/lib/rates.ts` with a real provider.
-- Parallel: integrate a server-side fetch/scraper for https://www.ethioblackmarket.com/ in `fetchParallelRates`.
+## Validation
 
-## Blog Posting API
-- POST /api/posts with JSON: { title, content, slug, summary?, image?, category? }
-- Stores in-memory; replace with a DB (e.g., Prisma + PostgreSQL) for persistence.
-
-## Theming
-- Uses `next-themes` class-based dark mode.
-
-## Notes
-- Images use remote patterns; ensure domains are whitelisted in `next.config.mjs` for production.
-- Replace placeholder ads with AdSense snippet.
+```bash
+npm test
+npm run lint
+npx tsc --noEmit
+```

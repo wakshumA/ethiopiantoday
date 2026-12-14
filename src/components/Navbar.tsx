@@ -1,22 +1,25 @@
 "use client"
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+
+const SECTION_LINKS = [
+  { href: '/economy', label: 'Economy' },
+  { href: '/investment', label: 'Investment' },
+]
 
 export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState('/')
+  const [activeSection, setActiveSection] = useState(pathname === '/budget-planner' ? 'budget-planner' : pathname === '/exchange-rates' ? 'rates' : pathname === '/calculator' ? 'calculator' : pathname === '/blog' ? 'blog' : '/')
+  const [seenPath, setSeenPath] = useState(pathname)
 
-  useEffect(() => {
-    // Set active section based on pathname
-    if (pathname === '/blog') {
-      setActiveSection('blog')
-    } else {
-      setActiveSection('/')
-    }
-  }, [pathname])
+  // Re-sync when the route changes; clicks on in-page links still set their own section.
+  if (seenPath !== pathname) {
+    setSeenPath(pathname)
+    setActiveSection(pathname === '/budget-planner' ? 'budget-planner' : pathname === '/exchange-rates' ? 'rates' : pathname === '/calculator' ? 'calculator' : pathname === '/blog' ? 'blog' : '/')
+  }
 
   const handleSectionNavigation = (sectionId: string, e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault()
@@ -46,7 +49,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b bg-white dark:bg-gray-900 backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95 border-gray-200/30 dark:border-gray-700/30 transition-all duration-300 shadow-sm">
       <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 flex items-center justify-between py-4 gap-4">
         <Link className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-400 hover:scale-105 transition-transform duration-300" href="/">
-          Ethiopian Exchange Rate Today
+          Ethiopia Today
         </Link>
         
         {/* Desktop Navigation */}
@@ -55,14 +58,18 @@ export default function Navbar() {
             Home
             <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-300 ${activeSection === '/' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
           </Link>
-          <a href="#rates" className={getNavLinkClass('rates')} onClick={(e) => { e.preventDefault(); document.getElementById('rates')?.scrollIntoView({ behavior: 'smooth' }); setActiveSection('rates'); }}>
+          <Link href="/exchange-rates" className={getNavLinkClass('rates')}>
             Exchange Rates
             <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-300 ${activeSection === 'rates' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
-          </a>
-          <a href="#calculator" className={getNavLinkClass('calculator')} onClick={(e) => handleSectionNavigation('calculator', e)}>
+          </Link>
+          <Link href="/calculator" className={getNavLinkClass('calculator')}>
             Calculator
             <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-300 ${activeSection === 'calculator' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
-          </a>
+          </Link>
+          <Link href="/budget-planner" className={getNavLinkClass('budget-planner')}>
+            Budget Planner
+            <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-300 ${activeSection === 'budget-planner' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+          </Link>
           <Link href="/blog" className={`${getNavLinkClass('blog')} ${activeSection === 'blog' ? '' : 'hover:text-blue-600 dark:hover:text-blue-400'}`}>
             Blog
             <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-300 ${activeSection === 'blog' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
@@ -71,6 +78,12 @@ export default function Navbar() {
             News
             <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-300 ${activeSection === 'top-news' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
           </a>
+          {SECTION_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className={`hidden lg:inline-block ${getNavLinkClass(l.href)}`}>
+              {l.label}
+              <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-300 ${pathname === l.href ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+            </Link>
+          ))}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -97,18 +110,26 @@ export default function Navbar() {
             <Link href="/" className={`text-base font-semibold transition-colors pl-4 py-2 rounded-lg ${activeSection === '/' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={() => setMobileMenuOpen(false)}>
               Home
             </Link>
-            <a href="#rates" className={`text-base font-semibold transition-colors cursor-pointer pl-4 py-2 rounded-lg ${activeSection === 'rates' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); document.getElementById('rates')?.scrollIntoView({ behavior: 'smooth' }); setActiveSection('rates'); }}>
+            <Link href="/exchange-rates" className={`text-base font-semibold transition-colors pl-4 py-2 rounded-lg ${activeSection === 'rates' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={() => setMobileMenuOpen(false)}>
               Exchange Rates
-            </a>
-            <a href="#calculator" className={`text-base font-semibold transition-colors cursor-pointer pl-4 py-2 rounded-lg ${activeSection === 'calculator' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={(e) => { handleSectionNavigation('calculator', e); setMobileMenuOpen(false); }}>
+            </Link>
+            <Link href="/calculator" className={`text-base font-semibold transition-colors pl-4 py-2 rounded-lg ${activeSection === 'calculator' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={() => setMobileMenuOpen(false)}>
               Calculator
-            </a>
+            </Link>
+            <Link href="/budget-planner" className={`text-base font-semibold transition-colors pl-4 py-2 rounded-lg ${activeSection === 'budget-planner' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={() => setMobileMenuOpen(false)}>
+              Budget Planner
+            </Link>
             <Link href="/blog" className={`text-base font-semibold transition-colors pl-4 py-2 rounded-lg ${activeSection === 'blog' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={() => setMobileMenuOpen(false)}>
               Blog
             </Link>
             <a href="#top-news" className={`text-base font-semibold transition-colors cursor-pointer pl-4 py-2 rounded-lg ${activeSection === 'top-news' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={(e) => { handleSectionNavigation('top-news', e); setMobileMenuOpen(false); }}>
               News
             </a>
+            {SECTION_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className={`text-base font-semibold transition-colors pl-4 py-2 rounded-lg ${pathname === l.href ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/20'}`} onClick={() => setMobileMenuOpen(false)}>
+                {l.label}
+              </Link>
+            ))}
           </nav>
         </div>
       )}

@@ -8,12 +8,11 @@ interface UseAnimatedNumberProps {
 
 export function useAnimatedNumber({ value, duration = 600, decimals = 2 }: UseAnimatedNumberProps) {
   const [displayValue, setDisplayValue] = useState(value)
-  const [isAnimating, setIsAnimating] = useState(false)
+  const isAnimating = displayValue !== value
 
   useEffect(() => {
     if (displayValue === value) return
 
-    setIsAnimating(true)
     const startValue = displayValue
     const difference = value - startValue
     const steps = 60 // 60 frames for smooth animation
@@ -31,7 +30,6 @@ export function useAnimatedNumber({ value, duration = 600, decimals = 2 }: UseAn
 
       if (currentStep >= steps) {
         setDisplayValue(value)
-        setIsAnimating(false)
         clearInterval(timer)
       }
     }, stepDuration)

@@ -28,10 +28,9 @@ export default function AdSense({
 }: AdSenseProps) {
   useEffect(() => {
     try {
-      // @ts-ignore
-      if (window.adsbygoogle && process.env.NODE_ENV === 'production') {
-        // @ts-ignore
-        (window.adsbygoogle = window.adsbygoogle || []).push({})
+      const w = window as unknown as { adsbygoogle?: unknown[] }
+      if (w.adsbygoogle && process.env.NODE_ENV === 'production') {
+        (w.adsbygoogle = w.adsbygoogle || []).push({})
       }
     } catch (err) {
       console.error('AdSense error:', err)

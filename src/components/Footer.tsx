@@ -69,8 +69,9 @@ export default function Footer() {
             <ul className="space-y-1.5 sm:space-y-2.5 text-xs sm:text-sm">
               {[
                 { href: '/', label: 'Home' },
-                { href: '#rates', label: 'Exchange Rates' },
-                { href: '#calculator', label: 'Calculator' },
+                { href: '/exchange-rates', label: 'Exchange Rates' },
+                { href: '/calculator', label: 'Calculator' },
+                { href: '/budget-planner', label: 'Budget Planner' },
                 { href: '#news', label: 'Economic News' },
                 { href: '#top-news', label: 'Top News' },
               ].map((link) => (
@@ -166,9 +167,9 @@ export default function Footer() {
               © {new Date().getFullYear()} <span className="font-semibold text-slate-900 dark:text-white">Ethiopian Today</span>. All rights reserved.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs text-slate-500 dark:text-slate-500">
-              <a href="/privacy" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 truncate">Privacy</a>
+              <Link href="/privacy" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 truncate">Privacy</Link>
               <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
-              <a href="/terms" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 truncate">Terms</a>
+              <Link href="/terms" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 truncate">Terms</Link>
               <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
               <span className="text-slate-500 w-full sm:w-auto text-center sm:text-left">Made with <span className="text-blue-500">💙</span> in Ethiopia</span>
             </div>

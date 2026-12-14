@@ -1,0 +1,28 @@
+name: Generate Daily Draft Articles
+
+on:
+  schedule:
+    # 05:30 UTC (08:30 Ethiopian time), after NBE has usually published the day's rates
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  daily-drafts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create draft articles for review
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST "${SITE_URL}/api/cron/daily-drafts" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            --max-time 180)
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          echo "HTTP status: $http_code"
+          echo "$body"
+          if [ "$http_code" -ne 200 ]; then
+            echo "Draft generation did not complete cleanly"
+            exit 1
+          fi
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://ethiopiantoday.com' }}

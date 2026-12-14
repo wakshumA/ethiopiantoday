@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import useSWR from 'swr'
 
 const fetcher = async (url: string) => {
@@ -25,15 +25,16 @@ export default function ExchangeCalculator() {
                        official?.rates?.find((r: any) => r.code === 'USD')?.rate || 0
   const parallelRate = parallel?.rates?.find((r: any) => r.code === 'USD')?.rate || 0
   
-  useEffect(() => {
+  // Recompute ETB when the USD amount or the rate changes.
+  const conversionKey = `${amountUSD}|${apiRate}`
+  const [seenKey, setSeenKey] = useState('')
+  if (seenKey !== conversionKey) {
+    setSeenKey(conversionKey)
     if (amountUSD && apiRate) {
       const usd = parseFloat(amountUSD)
-      if (!isNaN(usd)) {
-        const etb = usd * apiRate
-        setAmountETB(etb.toFixed(2))
-      }
+      if (!isNaN(usd)) setAmountETB((usd * apiRate).toFixed(2))
     }
-  }, [amountUSD, apiRate])
+  }
   
   const handleETBChange = (value: string) => {
     setAmountETB(value)
@@ -176,7 +177,9 @@ export default function ExchangeCalculator() {
 
           {/* Info Footer */}
           <div className="text-xs text-gray-600 dark:text-gray-400 text-center pt-2 border-t border-gray-200 dark:border-gray-700">
-            <p>Rates update every 5 minutes. {marketType === 'parallel' && '📊 Parallel rates may vary by location'}</p>
+            <p>{marketType === 'official'
+              ? `NBE official buying rate${official?.observedAt ? ` as of ${official.observedAt.slice(0, 10)}` : ''}.`
+              : `Parallel rate as reported by ethioblackmarket.com${parallel?.observedAt ? ` (${parallel.observedAt.slice(0, 16).replace('T', ' ')} UTC)` : ''}. It may vary by location and is not verified.`}</p>
           </div>
         </div>
       </div>

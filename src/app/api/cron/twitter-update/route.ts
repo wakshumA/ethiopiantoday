@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { postExchangeRateUpdate } from '@/lib/twitter';
-import { fetchOfficialRates, Rate } from '@/lib/rates';
+import { getOfficialSnapshot, type RateRow } from '@/lib/rate-data';
 import { validateBearerToken } from '@/lib/security';
 import { securityLogger } from '@/lib/security-logger';
 
@@ -25,7 +25,14 @@ export async function GET(request: Request) {
     }
 
     // Get latest exchange rates
-    const rates = await fetchOfficialRates();
+    const snapshot = await getOfficialSnapshot();
+    if (snapshot.stale || !snapshot.observedAt) {
+      return NextResponse.json(
+        { success: false, error: 'Official rates are unavailable or out of date; not posting' },
+        { status: 503 }
+      );
+    }
+    const rates = snapshot.rates;
     
     if (!rates || rates.length === 0) {
       return NextResponse.json(
@@ -35,9 +42,9 @@ export async function GET(request: Request) {
     }
 
     // Find main currency rates
-    const usdRate = rates.find((r: Rate) => r.code === 'USD');
-    const eurRate = rates.find((r: Rate) => r.code === 'EUR');
-    const gbpRate = rates.find((r: Rate) => r.code === 'GBP');
+    const usdRate = rates.find((r: RateRow) => r.code === 'USD');
+    const eurRate = rates.find((r: RateRow) => r.code === 'EUR');
+    const gbpRate = rates.find((r: RateRow) => r.code === 'GBP');
 
     if (!usdRate || !eurRate || !gbpRate) {
       return NextResponse.json(
@@ -51,7 +58,7 @@ export async function GET(request: Request) {
       usd: usdRate.rate,
       eur: eurRate.rate,
       gbp: gbpRate.rate,
-      date: new Date().toLocaleDateString('en-US', { 
+      date: new Date(`${snapshot.observedAt}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', 
         year: 'numeric', 
         month: 'short', 
         day: 'numeric' 

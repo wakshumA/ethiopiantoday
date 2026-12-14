@@ -49,13 +49,13 @@ export async function postExchangeRateUpdate(rates: {
   gbp: number;
   date: string;
 }) {
-  const text = `📊 Ethiopian Birr Exchange Rates Update (${rates.date})
+  const text = `📊 Official Ethiopian Birr Bank Rates (${rates.date})
 
 💵 USD: ${rates.usd.toFixed(2)} ETB
 💶 EUR: ${rates.eur.toFixed(2)} ETB
 💷 GBP: ${rates.gbp.toFixed(2)} ETB
 
-Stay updated at EthioExchangeRate.com
+Source dates and rate details: https://ethiopiantoday.com/exchange-rates
 #Ethiopia #ExchangeRate #ETB #Finance`;
 
   return postTweet(text);
@@ -67,7 +67,7 @@ export async function postEconomicNews(title: string, summary: string, url?: str
 
 ${summary}
 
-${url || 'Read more at EthioExchangeRate.com'}
+  ${url || 'https://ethiopiantoday.com/blog'}
 
 #Ethiopia #Economy #News`;
 
@@ -79,7 +79,7 @@ ${url || 'Read more at EthioExchangeRate.com'}
 
 ${truncatedSummary}
 
-${url || 'Read more at EthioExchangeRate.com'}
+  ${url || 'https://ethiopiantoday.com/blog'}
 
 #Ethiopia #Economy #News`;
   }

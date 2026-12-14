@@ -1,19 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
-
-interface BlogPost {
-  id: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  category: string;
-  author: string;
-  date: string;
-  readTime: string;
-  tags: string[];
-  featured: boolean;
-}
+import { getAllPosts, type BlogPost } from '@/lib/blog';
 
 export async function GET(request: NextRequest) {
   try {
@@ -22,20 +8,7 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '10');
     const offset = parseInt(searchParams.get('offset') || '0');
 
-    const filePath = path.join(process.cwd(), 'public', 'blog-posts.json');
-
-    // Check if file exists
-    if (!fs.existsSync(filePath)) {
-      return NextResponse.json({
-        posts: [],
-        total: 0,
-        hasMore: false,
-      });
-    }
-
-    // Read blog posts
-    const fileContent = fs.readFileSync(filePath, 'utf-8');
-    let posts: BlogPost[] = JSON.parse(fileContent);
+    let posts: BlogPost[] = getAllPosts();
 
     // Filter by category if specified
     if (category && category !== 'All') {

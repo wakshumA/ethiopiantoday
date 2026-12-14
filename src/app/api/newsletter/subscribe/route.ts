@@ -1,131 +1,57 @@
 import { NextResponse } from 'next/server'
-import fs from 'fs'
-import path from 'path'
+import { z } from 'zod'
+import { requireAdmin } from '@/lib/admin-guard'
+import { isMailerConfigured, sendEmail } from '@/lib/email'
+import { newsletterSecret } from '@/lib/newsletter-token'
+import {
+  allowSignupAttempt,
+  cancelPending,
+  confirmationEmail,
+  normalizeEmail,
+  requestSubscription,
+  subscriberCounts,
+} from '@/lib/newsletter'
 
-// Simple email validation
-function isValidEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
-}
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
-// Store subscribers in a JSON file (use a database in production)
-const subscribersFile = path.join(process.cwd(), 'data', 'subscribers.json')
-
-function getSubscribers(): string[] {
-  try {
-    // Create data directory if it doesn't exist
-    const dataDir = path.join(process.cwd(), 'data')
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true })
-    }
-
-    if (fs.existsSync(subscribersFile)) {
-      const data = fs.readFileSync(subscribersFile, 'utf-8')
-      return JSON.parse(data)
-    }
-    return []
-  } catch (error) {
-    console.error('Error reading subscribers:', error)
-    return []
-  }
-}
-
-function saveSubscribers(subscribers: string[]): boolean {
-  try {
-    const dataDir = path.join(process.cwd(), 'data')
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true })
-    }
-    
-    fs.writeFileSync(subscribersFile, JSON.stringify(subscribers, null, 2))
-    return true
-  } catch (error) {
-    console.error('Error saving subscribers:', error)
-    return false
-  }
-}
+const BodySchema = z.object({ email: z.string().max(254) })
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json()
-    const { email } = body
+  const parsed = BodySchema.safeParse(await request.json().catch(() => null))
+  const email = parsed.success ? normalizeEmail(parsed.data.email) : null
+  if (!email) return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 })
 
-    // Validate email
-    if (!email || !isValidEmail(email)) {
-      return NextResponse.json(
-        { error: 'Invalid email address' },
-        { status: 400 }
-      )
-    }
-
-    // Get existing subscribers
-    const subscribers = getSubscribers()
-
-    // Check if already subscribed
-    if (subscribers.includes(email.toLowerCase())) {
-      return NextResponse.json(
-        { error: 'This email is already subscribed' },
-        { status: 400 }
-      )
-    }
-
-    // Add new subscriber
-    subscribers.push(email.toLowerCase())
-    
-    // Save to file
-    if (!saveSubscribers(subscribers)) {
-      return NextResponse.json(
-        { error: 'Failed to save subscription' },
-        { status: 500 }
-      )
-    }
-
-    // TODO: Send confirmation email (integrate with SendGrid, Mailchimp, etc.)
-    // TODO: Add to email service provider
-
-    console.log(`New subscriber: ${email}`)
-
-    return NextResponse.json({
-      success: true,
-      message: 'Successfully subscribed to newsletter'
-    })
-  } catch (error) {
-    console.error('Newsletter subscription error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+  // Without a way to send the confirmation, a signup could never be confirmed, so it is not accepted.
+  if (!isMailerConfigured() || !newsletterSecret()) {
+    return NextResponse.json({ error: 'Newsletter sign-up is not open yet. Please check back soon.' }, { status: 503 })
   }
+
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  if (!allowSignupAttempt(ip)) {
+    return NextResponse.json({ error: 'Too many attempts. Please try again later.' }, { status: 429 })
+  }
+
+  if (requestSubscription(email)) {
+    try {
+      await sendEmail(confirmationEmail(email))
+    } catch (e) {
+      console.error('[Newsletter] Confirmation email failed:', e instanceof Error ? e.message : e)
+      cancelPending(email)
+      return NextResponse.json({ error: 'We could not send the confirmation email. Please try again later.' }, { status: 502 })
+    }
+  }
+
+  // The same answer whether or not the address was already known, so the form cannot be used to probe the list.
+  return NextResponse.json({
+    success: true,
+    message: 'Check your inbox for a confirmation link. You are subscribed only after you click it.',
+  })
 }
 
-// Get subscriber count (protected endpoint)
+// Counts only; the list itself is never exposed over HTTP.
 export async function GET(request: Request) {
-  try {
-    const authHeader = request.headers.get('authorization')
-    const adminKey = process.env.RATES_ADMIN_KEY
-
-    // Require authentication to view subscriber list
-    if (!adminKey || authHeader !== `Bearer ${adminKey}`) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
-    const subscribers = getSubscribers()
-
-    return NextResponse.json({
-      count: subscribers.length,
-      subscribers: subscribers.map(email => ({
-        email,
-        subscribedAt: new Date().toISOString() // TODO: Store actual subscription date
-      }))
-    })
-  } catch (error) {
-    console.error('Error fetching subscribers:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
-  }
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+  return NextResponse.json(subscriberCounts())
 }

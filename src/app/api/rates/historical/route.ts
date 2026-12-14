@@ -1,71 +1,52 @@
 import { NextResponse } from 'next/server';
+import { getParallelHistory } from '@/lib/rate-data'
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ETHIO_HISTORICAL_API = 'https://ethioblackmarket.com/api/historical-prices';
+const price = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null)
 
 export async function GET() {
   try {
-    // Fetch last 200 data points (covers ~24+ hours with 5-10 min intervals)
-    const now = Math.floor(Date.now() / 1000);
-    const url = `${ETHIO_HISTORICAL_API}?before=${now}&count=200`;
-    
-    const response = await fetch(url, {
-      headers: {
-        'Accept': 'application/json',
-      },
-      cache: 'no-store',
-    });
-
-    if (!response.ok) {
-      throw new Error(`API returned ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    // The API returns {historicalPrices: [...]}
-    const historicalData = data.historicalPrices || [];
-    
-    // Get the last 24 hours
-    const nowMs = Date.now();
-    const last24Hours = historicalData.filter((item: any) => {
-      const timestamp = item.time * 1000; // Convert to milliseconds
-      return nowMs - timestamp <= 24 * 60 * 60 * 1000;
-    });
-
-    // Format data for the chart and sample to hourly intervals
-    const chartData = last24Hours
-      .map((item: any) => ({
-        timestamp: item.time * 1000,
-        USD: item.value?.USD || 0,
-        EUR: item.value?.EUR || 0,
-        GBP: item.value?.GBP || 0,
+    const history = await getParallelHistory()
+    const valid = history.points
+      .map((item) => ({
+        timestamp: (item.time as number) * 1000,
+        USD: price(item.value?.USD),
       }))
-      .filter((item: any, index: number, arr: any[]) => {
-        // Sample every ~12 data points to get roughly hourly data
-        return index % 12 === 0 || index === arr.length - 1;
-      })
-      .reverse(); // Oldest to newest
+      .filter((item) => item.USD !== null)
+      .sort((a, b) => b.timestamp - a.timestamp)
+
+    const latestTs = valid[0]?.timestamp ?? null
+    const chartData = (latestTs
+      ? valid.filter((item) => latestTs - item.timestamp <= 24 * 60 * 60 * 1000)
+      : [])
+      .reverse()
+    const observationIsStale = latestTs !== null && Date.now() - latestTs > 24 * 60 * 60 * 1000
+    const stale = history.stale || observationIsStale
+    const staleMessage = history.error ?? (observationIsStale
+      ? 'Latest reported prices are more than 24 hours old; showing the most recent available data.'
+      : undefined)
 
     console.log(`[Historical API] Fetched ${chartData.length} data points for last 24h`);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       data: chartData,
       count: chartData.length,
+      fetchedAt: history.fetchedAt,
+      stale,
+      error: staleMessage,
     });
+    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=300')
+    return response
 
   } catch (error: any) {
     console.error('[Historical Rates API Error]:', error.message);
-    
+
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Failed to fetch historical rates',
-        message: error.message 
-      },
-      { status: 500 }
+      { success: false, data: [], count: 0, error: 'Parallel market history unavailable' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 }
