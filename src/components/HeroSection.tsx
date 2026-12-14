@@ -3,24 +3,26 @@
 import { useEffect, useState } from 'react'
 import { useAnimatedNumber } from '@/hooks/useAnimatedNumber'
 
-interface RateData {
-  rate: string
-  change: string
-  isPositive: boolean
-}
+type HeroRate = { buying: number | null; selling: number | null }
+type HeroRates = { usd: HeroRate; eur: HeroRate; gbp: HeroRate }
 
 export default function HeroSection() {
-  const [rates, setRates] = useState({
-    usd: { rate: '151.61', change: '0.5', isPositive: true },
-    eur: { rate: '176.50', change: '0.3', isPositive: true },
-    gbp: { rate: '198.38', change: '0.2', isPositive: false },
+  const [rates, setRates] = useState<HeroRates>({
+    usd: { buying: null, selling: null },
+    eur: { buying: null, selling: null },
+    gbp: { buying: null, selling: null },
   })
-  const [loading, setLoading] = useState(true)
-  const [lastUpdate, setLastUpdate] = useState('Just now')
+  const [asOf, setAsOf] = useState<string | null>(null)
+  const [sourceName, setSourceName] = useState('Official source')
+  const [stale, setStale] = useState(false)
+  const [changes, setChanges] = useState<Record<string, number | undefined>>({})
 
-  const usdValue = useAnimatedNumber({ value: parseFloat(rates.usd.rate), duration: 800, decimals: 2 })
-  const eurValue = useAnimatedNumber({ value: parseFloat(rates.eur.rate), duration: 800, decimals: 2 })
-  const gbpValue = useAnimatedNumber({ value: parseFloat(rates.gbp.rate), duration: 800, decimals: 2 })
+  const usdBuy = useAnimatedNumber({ value: rates.usd.buying ?? 0, duration: 800, decimals: 4 })
+  const usdSell = useAnimatedNumber({ value: rates.usd.selling ?? 0, duration: 800, decimals: 4 })
+  const eurBuy = useAnimatedNumber({ value: rates.eur.buying ?? 0, duration: 800, decimals: 4 })
+  const eurSell = useAnimatedNumber({ value: rates.eur.selling ?? 0, duration: 800, decimals: 4 })
+  const gbpBuy = useAnimatedNumber({ value: rates.gbp.buying ?? 0, duration: 800, decimals: 4 })
+  const gbpSell = useAnimatedNumber({ value: rates.gbp.selling ?? 0, duration: 800, decimals: 4 })
 
   useEffect(() => {
     const fetchRates = async () => {
@@ -30,50 +32,29 @@ export default function HeroSection() {
         const data = await response.json()
         
         if (data.rates && data.rates.length > 0) {
-          // Find USD, EUR, GBP rates - use buying price for hero section
+          // Show transactional buy/sell values for the three lead currencies.
           const usdRate = data.rates.find((r: any) => r.code === 'USD')
           const eurRate = data.rates.find((r: any) => r.code === 'EUR')
           const gbpRate = data.rates.find((r: any) => r.code === 'GBP')
           
+          const buying = (r: any): number | null => (typeof r?.buying === 'number' && r.buying > 0 ? r.buying : null)
+          const selling = (r: any): number | null => (typeof r?.selling === 'number' && r.selling > 0 ? r.selling : null)
           setRates({
-            usd: { 
-              rate: usdRate?.buying?.toFixed(2) || '151.61',
-              change: '0.5',
-              isPositive: true
-            },
-            eur: { 
-              rate: eurRate?.buying?.toFixed(2) || '176.50',
-              change: '0.3',
-              isPositive: true
-            },
-            gbp: { 
-              rate: gbpRate?.buying?.toFixed(2) || '198.38',
-              change: '0.2',
-              isPositive: false
-            },
+            usd: { buying: buying(usdRate), selling: selling(usdRate) },
+            eur: { buying: buying(eurRate), selling: selling(eurRate) },
+            gbp: { buying: buying(gbpRate), selling: selling(gbpRate) },
           })
-          
-          // Update last update time from API
-          if (data.lastUpdated) {
-            const updateTime = new Date(data.lastUpdated)
-            const now = new Date()
-            const diffMinutes = Math.floor((now.getTime() - updateTime.getTime()) / 60000)
-            
-            if (diffMinutes < 1) {
-              setLastUpdate('Just now')
-            } else if (diffMinutes < 60) {
-              setLastUpdate(`${diffMinutes}m ago`)
-            } else {
-              setLastUpdate(`${Math.floor(diffMinutes / 60)}h ago`)
-            }
-          } else {
-            setLastUpdate('Just now')
-          }
+          setAsOf(typeof data.observedAt === 'string' ? data.observedAt : null)
+          setSourceName(typeof data.sourceName === 'string' && data.sourceName ? data.sourceName : 'Official source')
+          setStale(Boolean(data.stale))
+          setChanges({
+            USD: data.changes?.USD?.daily?.percent,
+            EUR: data.changes?.EUR?.daily?.percent,
+            GBP: data.changes?.GBP?.daily?.percent,
+          })
         }
       } catch (error) {
-        console.error('Error fetching CBE rates:', error)
-      } finally {
-        setLoading(false)
+        console.error('Error fetching official rates:', error)
       }
     }
 
@@ -103,40 +84,39 @@ export default function HeroSection() {
           </h1>
         </div>
         <p className="text-blue-100 text-xs mb-2 max-w-2xl line-clamp-1">
-          Real-time rates from Commercial Bank of Ethiopia
+          {sourceName} rates{asOf ? ` as of ${new Date(`${asOf.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}` : ''}
         </p>
+        {stale && (
+          <p className="text-xs text-amber-100 mb-2">
+            Showing the last available official rates; these may be out of date.
+          </p>
+        )}
         
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
           <div className="group bg-white/10 backdrop-blur-md rounded-lg p-2 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:scale-105 cursor-pointer relative">
             <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-400 rounded-full animate-ping-slow opacity-75"></div>
             <div className="text-white/80 text-xs mb-0.5 font-medium">USD</div>
-            <div className={`text-white text-xs sm:text-sm font-bold value-transition ${usdValue.isAnimating ? 'animate-number-update' : ''}`}>
-              {usdValue.displayValue.toFixed(2)}
+            <div className={`text-white text-xs sm:text-sm font-bold value-transition ${usdBuy.isAnimating || usdSell.isAnimating ? 'animate-number-update' : ''}`}>
+              {rates.usd.buying === null || rates.usd.selling === null ? '—' : `${usdBuy.displayValue.toFixed(4)} / ${usdSell.displayValue.toFixed(4)}`}
             </div>
-            <div className={`text-xs flex items-center gap-0.5 font-semibold ${rates.usd.isPositive ? 'text-green-300' : 'text-red-300'}`}>
-              <span>{rates.usd.isPositive ? '↑' : '↓'}</span> {rates.usd.change}%
-            </div>
+            <div className="text-xs text-white/70">Buy / Sell{changes.USD !== undefined && ` · ${changes.USD > 0 ? '+' : ''}${changes.USD}%`}</div>
           </div>
           <div className="group bg-white/10 backdrop-blur-md rounded-lg p-2 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:scale-105 cursor-pointer relative">
             <div className="absolute -top-1 -right-1 w-2 h-2 bg-blue-400 rounded-full animate-ping-slow opacity-75" style={{ animationDelay: '0.4s' }}></div>
             <div className="text-white/80 text-xs mb-0.5 font-medium">EUR</div>
-            <div className={`text-white text-xs sm:text-sm font-bold value-transition ${eurValue.isAnimating ? 'animate-number-update' : ''}`}>
-              {eurValue.displayValue.toFixed(2)}
+            <div className={`text-white text-xs sm:text-sm font-bold value-transition ${eurBuy.isAnimating || eurSell.isAnimating ? 'animate-number-update' : ''}`}>
+              {rates.eur.buying === null || rates.eur.selling === null ? '—' : `${eurBuy.displayValue.toFixed(4)} / ${eurSell.displayValue.toFixed(4)}`}
             </div>
-            <div className={`text-xs flex items-center gap-0.5 font-semibold ${rates.eur.isPositive ? 'text-green-300' : 'text-red-300'}`}>
-              <span>{rates.eur.isPositive ? '↑' : '↓'}</span> {rates.eur.change}%
-            </div>
+            <div className="text-xs text-white/70">Buy / Sell{changes.EUR !== undefined && ` · ${changes.EUR > 0 ? '+' : ''}${changes.EUR}%`}</div>
           </div>
           <div className="group bg-white/10 backdrop-blur-md rounded-lg p-2 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:scale-105 cursor-pointer relative">
             <div className="absolute -top-1 -right-1 w-2 h-2 bg-cyan-400 rounded-full animate-ping-slow opacity-75" style={{ animationDelay: '0.8s' }}></div>
             <div className="text-white/80 text-xs mb-0.5 font-medium">GBP</div>
-            <div className={`text-white text-xs sm:text-sm font-bold value-transition ${gbpValue.isAnimating ? 'animate-number-update' : ''}`}>
-              {gbpValue.displayValue.toFixed(2)}
+            <div className={`text-white text-xs sm:text-sm font-bold value-transition ${gbpBuy.isAnimating || gbpSell.isAnimating ? 'animate-number-update' : ''}`}>
+              {rates.gbp.buying === null || rates.gbp.selling === null ? '—' : `${gbpBuy.displayValue.toFixed(4)} / ${gbpSell.displayValue.toFixed(4)}`}
             </div>
-            <div className={`text-xs flex items-center gap-0.5 font-semibold ${rates.gbp.isPositive ? 'text-green-300' : 'text-red-300'}`}>
-              <span>{rates.gbp.isPositive ? '↑' : '↓'}</span> {rates.gbp.change}%
-            </div>
+            <div className="text-xs text-white/70">Buy / Sell{changes.GBP !== undefined && ` · ${changes.GBP > 0 ? '+' : ''}${changes.GBP}%`}</div>
           </div>
         </div>
       </div>

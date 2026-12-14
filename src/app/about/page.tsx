@@ -18,7 +18,7 @@ export default function AboutPage() {
       <Section title="Our Mission">
         <div className="prose dark:prose-invert max-w-none">
           <p className="text-lg leading-relaxed">
-            Ethiopian Today is dedicated to providing accurate, real-time information about Ethiopian Birr exchange rates 
+            Ethiopian Today is dedicated to providing accurate, up-to-date information about Ethiopian Birr exchange rates 
             and economic developments. We believe that access to reliable financial information empowers individuals and 
             businesses to make informed decisions in an ever-changing economic landscape.
           </p>
@@ -36,10 +36,10 @@ export default function AboutPage() {
               <svg className="h-6 w-6 text-blue-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                 <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Real-Time Exchange Rates
+              Official and Parallel Exchange Rates
             </h3>
             <p className="text-gray-700 dark:text-gray-300">
-              Get live updates on official and parallel market exchange rates for major currencies including USD, EUR, GBP, and more.
+              See official National Bank of Ethiopia rates and reported parallel-market rates for major currencies including USD, EUR, and GBP, each with its source and date.
             </p>
           </div>
 
@@ -81,11 +81,13 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section title="Exchange Rate Reform Context">
+      <Section title="Ethiopia's Exchange Rate Reform">
         <div className="prose dark:prose-invert max-w-none">
           <p className="text-lg leading-relaxed">
-            We closely monitor Ethiopia's historic foreign exchange market reform initiated in July 2024. This transition 
-            to a market-based exchange rate system represents a significant shift in Ethiopia's economic policy, aimed at:
+            Ethiopia implemented a significant foreign exchange market reform in July 2024, transitioning to a market-based exchange rate system. The National Bank of Ethiopia now allows commercial banks to set their own rates based on market forces, replacing the previous fixed-rate regime.
+          </p>
+          <p className="text-lg leading-relaxed mt-4">
+            The reform aims to attract foreign investment, boost exports, improve foreign currency availability, reduce the parallel market premium, and support broader economic stability.
           </p>
           <ul className="list-disc pl-6 mt-4 space-y-2 text-gray-700 dark:text-gray-300">
             <li>Attracting foreign direct investment</li>
@@ -110,7 +112,7 @@ export default function AboutPage() {
             </div>
             <h3 className="text-lg font-semibold mb-2">Fast & Reliable</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Real-time updates ensure you always have the latest exchange rate information
+              Every rate shows its source and date, so you can see how current it is
             </p>
           </div>
 

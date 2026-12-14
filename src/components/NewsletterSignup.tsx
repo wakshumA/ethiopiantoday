@@ -22,7 +22,7 @@ export default function NewsletterSignup() {
 
       if (res.ok) {
         setStatus('success')
-        setMessage('Successfully subscribed! Check your email for confirmation.')
+        setMessage(data.message || 'Check your inbox for a confirmation link.')
         setEmail('')
       } else {
         setStatus('error')
@@ -47,10 +47,10 @@ export default function NewsletterSignup() {
         
         <div className="flex-1">
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-            📧 Daily Exchange Rate Updates
+            📧 Exchange Rate Updates by Email
           </h3>
           <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm">
-            Get the latest ETB exchange rates, financial tips, and market insights delivered to your inbox every morning.
+            Get ETB exchange rate updates, finance tips and market news by email. We send a confirmation link first.
           </p>
 
           {status === 'success' ? (
@@ -85,7 +85,7 @@ export default function NewsletterSignup() {
               )}
 
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                🔒 We respect your privacy. Unsubscribe anytime. No spam, ever.
+                🔒 We respect your privacy. Unsubscribe anytime from any email.
               </p>
             </form>
           )}

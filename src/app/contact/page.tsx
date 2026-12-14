@@ -154,7 +154,7 @@ export default function ContactPage() {
               How often are exchange rates updated?
             </summary>
             <p className="mt-2 text-gray-600 dark:text-gray-400 text-sm">
-              Our exchange rates are updated multiple times daily. Official rates are sourced from CBE and NBE, while parallel market rates are updated in real-time.
+              Official rates are the National Bank of Ethiopia's published rates and are updated on the days NBE publishes them. Parallel-market rates are reported by a third-party tracker and shown with the time of the reading. Every rate on the site shows its source and date.
             </p>
           </details>
 

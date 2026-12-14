@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Section from '@/components/Section'
 
 export const metadata = {
@@ -34,7 +35,7 @@ export default function TermsPage() {
             Ethiopian Today provides the following services:
           </p>
           <ul className="list-disc pl-6 space-y-2 text-gray-700 dark:text-gray-300">
-            <li>Real-time Ethiopian Birr exchange rate information (official and parallel market rates)</li>
+            <li>Ethiopian Birr exchange rate information (official National Bank of Ethiopia rates and reported parallel-market rates)</li>
             <li>Historical exchange rate data and trend analysis</li>
             <li>Currency conversion calculator</li>
             <li>AI-generated economic news and analysis</li>
@@ -172,7 +173,7 @@ export default function TermsPage() {
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
             Your use of our services is also governed by our Privacy Policy. By using our services, you consent to 
             the collection and use of your information as described in our{' '}
-            <a href="/privacy" className="text-blue-600 dark:text-blue-400 hover:underline">Privacy Policy</a>.
+            <Link href="/privacy" className="text-blue-600 dark:text-blue-400 hover:underline">Privacy Policy</Link>.
           </p>
         </div>
       </Section>

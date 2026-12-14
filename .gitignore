@@ -58,6 +58,9 @@ Thumbs.db
 *.p12
 secrets/
 
+# Runtime content from the admin studio
+/data/content/
+
 # Database
 *.db
 *.sqlite

@@ -1,5 +1,5 @@
 import './globals.css'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import Script from 'next/script'
 import Providers from '@/components/Providers'
@@ -10,10 +10,16 @@ import StructuredData from '@/components/StructuredData'
 
 const inter = Inter({ subsets: ['latin'] })
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+}
+
 export const metadata: Metadata = {
-  title: 'Ethiopian Exchange Rates - Live Parallel & Official Rates | Ethiopian Today',
-  description: 'Real-time Ethiopian Birr exchange rates - Official CBE rates & Black Market (Parallel) rates. Compare USD, EUR, GBP to ETB with live charts, currency converter, and economic news.',
-  keywords: ['Ethiopian Birr', 'exchange rates', 'ETB', 'black market exchange rate', 'parallel market rate', 'USD to ETB', 'currency converter', 'CBE official rate', 'Ethiopian economic news', 'birr exchange', 'Ethiopia currency'],
+  title: 'Ethiopian Exchange Rates - Latest Official (NBE) & Parallel Rates | Ethiopian Today',
+  description: 'Latest Ethiopian Birr exchange rates - official National Bank of Ethiopia (NBE) rates and reported parallel-market rates, each with its source and date. Compare USD, EUR, GBP to ETB with history charts, a currency converter, and economic news.',
+  keywords: ['Ethiopian Birr', 'exchange rates', 'ETB', 'black market exchange rate', 'parallel market rate', 'USD to ETB', 'currency converter', 'NBE official rate', 'Ethiopian economic news', 'birr exchange', 'Ethiopia currency'],
   authors: [{ name: 'Ethiopian Today' }],
   creator: 'Ethiopian Today',
   publisher: 'Ethiopian Today',
@@ -21,8 +27,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://ethiopiantoday.com',
-    title: 'Live Ethiopian Exchange Rates - Official & Black Market Rates',
-    description: 'Track real-time Birr exchange rates, parallel market rates, and economic news. Free currency converter and rate charts.',
+    title: 'Ethiopian Exchange Rates - Official (NBE) & Parallel Market Rates',
+    description: 'Track official and reported parallel-market Birr exchange rates with source dates, history charts, and economic news. Free currency converter.',
     images: [
       {
         url: 'https://ethiopiantoday.com/og-image.png',
@@ -45,11 +51,6 @@ export const metadata: Metadata = {
     apple: '/favicon.svg',
     shortcut: '/favicon.svg',
   },
-  viewport: {
-    width: 'device-width',
-    initialScale: 1,
-    maximumScale: 5,
-  },
   robots: {
     index: true,
     follow: true,
@@ -63,12 +64,13 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ethiopian Today - Live Exchange Rates & Economic News',
-    description: 'Real-time Ethiopian Birr exchange rates and economic news.',
+    title: 'Ethiopian Today - Exchange Rates & Economic News',
+    description: 'Latest Ethiopian Birr exchange rates, with sources and dates, and economic news.',
     images: ['https://ethiopiantoday.com/og-image.png'],
   },
   alternates: {
     canonical: 'https://ethiopiantoday.com',
+    types: { 'application/rss+xml': '/feed.xml' },
   },
   verification: {
     google: 'ijpd3aQPcwAREnM3fjQKc1LcqjsMiylF2-sGGuFymCE',

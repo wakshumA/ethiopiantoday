@@ -52,17 +52,16 @@ export default function AIGeneratedNews({ rates }: AIGeneratedNewsProps) {
 
   const generateArticle = async (category: 'exchange-rate' | 'economy', topic: string) => {
     try {
+      if (category === 'exchange-rate' && !rates?.length) {
+        throw new Error('No verified exchange rates available')
+      }
       const response = await fetch('/api/news/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          rates: rates || [
-            { code: 'USD', rate: 180.31 },
-            { code: 'EUR', rate: 209.35 },
-            { code: 'GBP', rate: 238.28 }
-          ],
+          rates: rates ?? [],
           topic,
           category
         }),

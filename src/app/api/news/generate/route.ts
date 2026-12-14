@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import Groq from 'groq-sdk'
+import { validateBearerToken } from '@/lib/security'
 
 const groq = process.env.GROQ_API_KEY 
   ? new Groq({
@@ -18,6 +19,10 @@ type NewsArticle = {
 
 export async function POST(request: Request) {
   try {
+    if (!validateBearerToken(request.headers.get('authorization'), process.env.BLOG_GENERATION_SECRET)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     // Check if API key is configured
     if (!groq || !process.env.GROQ_API_KEY) {
       return NextResponse.json(
@@ -91,7 +96,7 @@ Focus on positive developments, opportunities, and realistic challenges. Keep it
           content: prompt,
         },
       ],
-      model: 'llama-3.3-70b-versatile',
+      model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
       temperature: 0.7,
       max_tokens: 800,
     })

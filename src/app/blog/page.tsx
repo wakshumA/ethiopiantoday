@@ -15,31 +15,20 @@ interface BlogPost {
   featured: boolean
 }
 
-const categories = ['All', 'Exchange Rates', 'Finance Tips']
+const categories = ['All', 'Exchange Rates', 'Finance Tips', 'Economic News']
 
 export default function BlogPage() {
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([])
-  const [filteredPosts, setFilteredPosts] = useState<BlogPost[]>([])
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [loading, setLoading] = useState(true)
   const [hasMore, setHasMore] = useState(false)
   const [offset, setOffset] = useState(0)
 
-  useEffect(() => {
-    fetchPosts()
-  }, [])
+  const filteredPosts =
+    selectedCategory === 'All' ? blogPosts : blogPosts.filter(post => post.category === selectedCategory)
 
-  useEffect(() => {
-    if (selectedCategory === 'All') {
-      setFilteredPosts(blogPosts)
-    } else {
-      setFilteredPosts(blogPosts.filter(post => post.category === selectedCategory))
-    }
-  }, [selectedCategory, blogPosts])
-
-  const fetchPosts = async (loadMore = false) => {
+  const loadPosts = async (loadMore = false) => {
     try {
-      setLoading(true)
       const currentOffset = loadMore ? offset : 0
       const response = await fetch(`/api/blog/posts?limit=10&offset=${currentOffset}`)
       const data = await response.json()
@@ -60,8 +49,15 @@ export default function BlogPage() {
   }
 
   const handleLoadMore = () => {
-    fetchPosts(true)
+    setLoading(true)
+    loadPosts(true)
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load
+    loadPosts()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -89,10 +85,7 @@ export default function BlogPage() {
       <div className="text-center py-12">
         <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">Blog</h1>
         <p className="text-slate-600 dark:text-slate-400 mb-6">
-          No blog posts yet. Generate your first post!
-        </p>
-        <p className="text-sm text-slate-500 dark:text-slate-500">
-          Run: <code className="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">curl -X POST http://localhost:3000/api/blog/generate -H "Authorization: Bearer your_secret_token"</code>
+          No articles have been published yet. Please check back soon.
         </p>
       </div>
     )
@@ -166,10 +159,10 @@ export default function BlogPage() {
                   </div>
                   <div className="flex-1">
                     <h3 className="font-bold text-slate-900 dark:text-white mb-2">
-                      Use CBE Bonus
+                      Check Remittance Terms
                     </h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Send remittances through CBE to get +10 ETB per USD bonus - adds up over time!
+                      Banks and transfer providers sometimes offer remittance incentives. Check the current amount, dates and eligibility with your provider before sending.
                     </p>
                   </div>
                 </div>
@@ -183,10 +176,10 @@ export default function BlogPage() {
                   </div>
                   <div className="flex-1">
                     <h3 className="font-bold text-slate-900 dark:text-white mb-2">
-                      Best Time: Mid-Week
+                      Compare Before You Send
                     </h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Exchange rates tend to be more favorable Tuesday-Thursday. Avoid Mondays and Fridays.
+                      Rates and fees differ between providers. Compare the total amount the recipient gets, not just the headline rate.
                     </p>
                   </div>
                 </div>

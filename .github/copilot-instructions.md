@@ -1,54 +1,33 @@
-<!-- Use this file to provide workspace-specific custom instructions to Copilot. For more details, visit https://code.visualstudio.com/docs/copilot/copilot-customization#_use-a-githubcopilotinstructionsmd-file -->
-- [x] Verify that the copilot-instructions.md file in the .github directory is created.
+# Project Instructions
 
-- [x] Clarify Project Requirements
-	<!-- React/Next.js news website with TypeScript, Tailwind CSS, responsive design, dark/light mode, exchange rate tracker, blog posting system -->
+## Project
 
-- [x] Scaffold the Project
-	<!--
-	Ensure that the previous step has been marked as completed.
-	Call project setup tool with projectType parameter.
-	Run scaffolding command to create project files and folders.
-	Use '.' as the working directory.
-	If no appropriate projectType is available, search documentation using available tools.
-	Otherwise, create the project structure manually using available file creation tools.
-	-->
+Ethiopia Today is a Next.js App Router application using TypeScript and Tailwind CSS. Its main functions are Ethiopian exchange rates, rate history, a USD/ETB calculator, economy pages, and news.
 
-- [x] Customize the Project
-	<!--
-	Verify that all previous steps have been completed successfully and you have marked the step as completed.
-	Develop a plan to modify codebase according to user requirements.
-	Apply modifications using appropriate tools and user-provided references.
-	Skip this step for "Hello World" projects.
-	-->
+## Key Routes
 
-- [ ] Install Required Extensions
-	<!-- ONLY install extensions provided mentioned in the get_project_setup_info. Skip this step otherwise and mark as completed. -->
+- `/` Home dashboard and news.
+- `/exchange-rates` Official rates, reported parallel USD trend, remittance guidance, and NBE history.
+- `/calculator` USD/ETB calculator.
+- `/economy` Economic indicators and articles.
+- `/about` About and exchange-rate reform information.
+- `/blog` Published articles.
 
-- [x] Compile the Project
-	<!--
-	Verify that all previous steps have been completed.
-	Install any missing dependencies.
-	Run diagnostics and resolve any issues.
-	Check for markdown files in project folder for relevant instructions on how to do this.
-	-->
+## Rate Data Requirements
 
-- [ ] Create and Run Task
-	<!--
-	Verify that all previous steps have been completed.
-	Check https://code.visualstudio.com/docs/debugtest/tasks to determine if the project needs a task. If so, use the create_and_run_task to create and launch a task based on package.json, README.md, and project structure.
-	Skip this step otherwise.
-	 -->
+- Prefer configured source data and preserve its observation date and source attribution.
+- Official rates use CBE first and NBE as fallback.
+- Parallel-market values are third-party reports, not official rates. Keep the movement chart USD-only unless reliable EUR/GBP data becomes available.
+- Never invent or silently estimate exchange rates. If refreshing fails, preserve the last successful values and expose their stale status in the API.
+- Remittance bonus amounts are examples only; remind users to confirm current provider terms.
 
-- [ ] Launch the Project
-	<!--
-	Verify that all previous steps have been completed.
-	Prompt user for debug mode, launch only if confirmed.
-	 -->
+## Development Commands
 
-- [ ] Ensure Documentation is Complete
-	<!--
-	Verify that all previous steps have been completed.
-	Verify that README.md and the copilot-instructions.md file in the .github directory exists and contains current project information.
-	Clean up the copilot-instructions.md file in the .github directory by removing all HTML comments.
-	 -->
+- Start: `npm run dev`
+- Tests: `npm test`
+- Lint: `npm run lint`
+- Type-check: `npx tsc --noEmit`
+
+The VS Code development task is `Next.js: dev server` in `.vscode/tasks.json`.
+
+Follow the repository's existing component, styling, and API conventions. Keep changes scoped, preserve source dates and user-visible accessibility, and validate touched routes after changes.
