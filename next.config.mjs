@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   // Native binaries must be loaded from node_modules rather than bundled.
   serverExternalPackages: ['ffmpeg-static', 'puppeteer'],
   images: {
