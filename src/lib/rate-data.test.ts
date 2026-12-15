@@ -209,10 +209,10 @@ describe('snapshots', () => {
     expect(fallback.error).toContain('last successful')
   })
 
-  it('reuses parallel hourly history for one hour', async () => {
+  it('reuses parallel history for one hour', async () => {
     const now = Date.parse('2026-12-13T10:00:00Z')
     const time = Math.floor(now / 1000) - 600
-    const spy = vi.fn(async () => ({
+    const spy = vi.fn(async (_url: string) => ({
       ok: true,
       status: 200,
       json: async () => ({ historicalPrices: [{ time, value: { USD: 193.5 } }] }),
@@ -220,9 +220,10 @@ describe('snapshots', () => {
     vi.stubGlobal('fetch', spy)
 
     await getParallelHistory(now)
-    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledTimes(2)
+    expect(spy.mock.calls.map((c) => String(c[0]))).toContain('https://ethioblackmarket.com/api/latest-prices?period=daily')
     await getParallelHistory(now + 59 * 60 * 1000)
-    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledTimes(2)
   })
 
   it('serves last successful parallel history as stale when refresh fails', async () => {
@@ -270,23 +271,45 @@ describe('snapshots', () => {
     expect(snap.observedAt).toBeNull()
   })
 
-  it('looks further back when recent source windows hold only zero prices', async () => {
+  it('uses allLastprice.USD as the current price when the source has one', async () => {
     const now = Date.parse('2026-12-15T06:00:00Z')
-    const nowSec = Math.floor(now / 1000)
-    const realTime = nowSec - 60 * 3600
-    vi.stubGlobal('fetch', async (url: string) => {
-      if (url.includes('latest-prices')) {
-        return { ok: true, status: 200, json: async () => ({ historicalPrices: [{ time: nowSec - 600, value: { USD: 0 } }] }) }
-      }
-      const before = Number(new URL(url).searchParams.get('before'))
-      const row = before <= nowSec - 60 * 3600 + 3600 ? { time: realTime, value: { USD: 193.5 } } : { time: before - 600, value: { USD: 0 } }
-      return { ok: true, status: 200, json: async () => ({ historicalPrices: [row] }) }
-    })
-    const history = await getParallelHistory(now)
-    expect(history.points[0]).toMatchObject({ time: realTime, value: { USD: 193.5 } })
+    const t = Math.floor(now / 1000)
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        allLastprice: { USD: 193.5, EUR: 208.1, GBP: null },
+        range: { max: '193.78', min: '191.93' },
+        historicalPrices: [{ time: t - 86400, value: { USD: 192.2 } }],
+      }),
+    }))
     const snap = await fetchParallelSnapshot(now)
-    expect(snap.stale).toBe(true)
-    expect(snap.observedAt).toBe(new Date(realTime * 1000).toISOString())
+    expect(snap.rates.find((r) => r.code === 'USD')?.rate).toBe(193.5)
+    expect(snap.rates.find((r) => r.code === 'EUR')?.rate).toBe(208.1)
+    expect(snap.observedAt).toBe(new Date(now).toISOString())
+    expect(snap.stale).toBe(false)
+  })
+
+  it('skips a partial-day value in the daily history and keeps the last real day', async () => {
+    const now = Date.parse('2026-12-15T06:00:00Z')
+    const t = Math.floor(now / 1000)
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        allLastprice: { USD: null },
+        range: { max: '193.78', min: '191.93' },
+        historicalPrices: [
+          { time: t - 3 * 86400, value: { USD: 193.99 } },
+          { time: t - 2 * 86400, value: { USD: 92.89 } },
+          { time: t - 86400, value: { USD: 0 } },
+          { time: t, value: { USD: 0 } },
+        ],
+      }),
+    }))
+    const history = await getParallelHistory(now)
+    expect(history.points.map((p) => p.value.USD)).toEqual([193.99])
+    expect(history.stale).toBe(false)
   })
 
   it('drops readings far outside the source range, such as a 128 hourly average', async () => {
