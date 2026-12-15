@@ -127,7 +127,6 @@ export default function HeroSection() {
   const rates = visibleSnapshot?.rates ?? emptyRates
   const asOf = visibleSnapshot?.asOf ?? null
   const sourceName = visibleSnapshot?.sourceName ?? 'Official source'
-  const stale = visibleSnapshot?.stale ?? false
   const changes = visibleSnapshot?.changes ?? {}
 
   useEffect(() => {
@@ -190,11 +189,6 @@ export default function HeroSection() {
         <p className="text-blue-100 text-xs mb-2 max-w-2xl line-clamp-1">
           {sourceName} rates{asOf ? ` as of ${new Date(`${asOf.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}` : ''}
         </p>
-        {stale && (
-          <p className="text-xs text-amber-100 mb-2">
-            Showing the last available official rates; these may be out of date.
-          </p>
-        )}
         
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
