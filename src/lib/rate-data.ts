@@ -29,6 +29,7 @@ export const PARALLEL_SOURCE = {
   name: 'ethioblackmarket.com (reported parallel-market rates)',
   url: 'https://ethioblackmarket.com',
   api: 'https://ethioblackmarket.com/api/historical-prices',
+  latest: 'https://ethioblackmarket.com/api/latest-prices',
 }
 
 export const NBE_CODES = ['USD', 'EUR', 'GBP', 'AED', 'SAR', 'KWD', 'CAD', 'CNY', 'JPY', 'CHF']
@@ -102,6 +103,25 @@ export function parseParallelPoints(json: any): ParallelPoint[] {
     if (points.some((point) => num(point.value.USD) !== null)) return points
   }
   return []
+}
+
+export type ParallelRange = { min: number; max: number }
+
+export function parseParallelRange(json: any): ParallelRange | null {
+  const min = num(json?.range?.min)
+  const max = num(json?.range?.max)
+  return min && max && max >= min ? { min, max } : null
+}
+
+// Hourly averages can include empty slots and read far below the true price (e.g. 128 against 192).
+export function filterParallelByRange(points: ParallelPoint[], range: ParallelRange | null, tolerance = 0.08): ParallelPoint[] {
+  if (!range) return points
+  const low = range.min * (1 - tolerance)
+  const high = range.max * (1 + tolerance)
+  return points.filter((point) => {
+    const usd = num(point.value.USD)
+    return usd !== null && usd >= low && usd <= high
+  })
 }
 
 export function filterParallelOutliers(points: ParallelPoint[], maxDeviation = 0.2): ParallelPoint[] {
@@ -363,37 +383,66 @@ export async function getParallelHistory(now = Date.now()): Promise<ParallelHist
   parallelHistoryPending = (async () => {
     try {
       const nowSec = Math.floor(now / 1000)
-      const windows = [0, 6, 12, 18, 24, 30, 36]
-      const merged = new Map<number, ParallelPoint>()
-      for (const h of windows) {
-        try {
-          const hourly = parseParallelPoints(
-            await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec - h * 3600}&period=hourly`)
-          )
-          for (const point of hourly) if (!merged.has(point.time)) merged.set(point.time, point)
-        } catch {
-          // Keep trying older windows.
-        }
+      let range: ParallelRange | null = null
+      let points: ParallelPoint[] = []
+
+      // Raw readings with the source's own day range; hourly averages are only the fallback.
+      try {
+        const latest = await getJson(PARALLEL_SOURCE.latest)
+        range = parseParallelRange(latest)
+        points = filterParallelOutliers(filterParallelByRange(parseParallelPoints(latest), range))
+      } catch {
+        // Fall back to the hourly history below.
       }
 
-      let points = filterParallelOutliers(Array.from(merged.values()))
+      if (points.length === 0) {
+        const windows = [0, 6, 12, 18, 24, 30, 36]
+        const merged = new Map<number, ParallelPoint>()
+        for (const h of windows) {
+          try {
+            const hourly = parseParallelPoints(
+              await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec - h * 3600}&period=hourly`)
+            )
+            for (const point of hourly) if (!merged.has(point.time)) merged.set(point.time, point)
+          } catch {
+            // Keep trying older windows.
+          }
+        }
+        points = filterParallelOutliers(filterParallelByRange(Array.from(merged.values()), range))
+      }
       // The feed can publish only zeros or nulls for days; walk back to its latest real reading.
       for (let h = 42; h <= 168 && points.length === 0; h += 6) {
         try {
           points = filterParallelOutliers(
-            parseParallelPoints(await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec - h * 3600}&period=hourly`))
+            filterParallelByRange(
+              parseParallelPoints(await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec - h * 3600}&period=hourly`)),
+              range
+            )
           )
         } catch {
           // Keep trying older windows.
         }
       }
       if (points.length === 0) {
-        const fallback = parseParallelPoints(await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec}&count=300`))
-        points = filterParallelOutliers(fallback)
+        try {
+          const fallback = parseParallelPoints(await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec}&count=300`))
+          points = filterParallelOutliers(filterParallelByRange(fallback, range))
+        } catch (e) {
+          if (!range) throw e
+        }
       }
+
+      // Last resort: the high of the day range the source itself reports, clearly flagged.
+      const usedRangeHigh = points.length === 0 && range !== null
+      if (usedRangeHigh) points = [{ time: nowSec, value: { USD: range!.max } }]
       if (points.length === 0) throw new Error('No usable parallel history returned')
 
-      const data: ParallelHistorySnapshot = { points, fetchedAt: new Date(now).toISOString(), stale: false }
+      const data: ParallelHistorySnapshot = {
+        points,
+        fetchedAt: new Date(now).toISOString(),
+        stale: usedRangeHigh,
+        ...(usedRangeHigh ? { error: "The source reported no current USD price; showing the high of its reported day range" } : {}),
+      }
       parallelHistoryCache = { ts: now, data }
       return data
     } catch (e) {

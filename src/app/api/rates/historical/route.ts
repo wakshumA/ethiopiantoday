@@ -25,7 +25,7 @@ export async function GET() {
     const observationIsStale = latestTs !== null && Date.now() - latestTs > 24 * 60 * 60 * 1000
     const stale = history.stale || observationIsStale
     const staleMessage = history.error ?? (observationIsStale
-      ? 'Latest reported prices are more than 24 hours old; showing the most recent available data.'
+      ? `Latest reported USD price is from ${new Date(latestTs).toISOString().slice(0, 16).replace('T', ' ')} UTC; the source has published no newer price.`
       : undefined)
 
     console.log(`[Historical API] Fetched ${chartData.length} data points for last 24h`);

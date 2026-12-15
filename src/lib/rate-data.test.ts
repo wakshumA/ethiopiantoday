@@ -220,9 +220,9 @@ describe('snapshots', () => {
     vi.stubGlobal('fetch', spy)
 
     await getParallelHistory(now)
-    expect(spy).toHaveBeenCalledTimes(7)
+    expect(spy).toHaveBeenCalledTimes(1)
     await getParallelHistory(now + 59 * 60 * 1000)
-    expect(spy).toHaveBeenCalledTimes(7)
+    expect(spy).toHaveBeenCalledTimes(1)
   })
 
   it('serves last successful parallel history as stale when refresh fails', async () => {
@@ -275,6 +275,9 @@ describe('snapshots', () => {
     const nowSec = Math.floor(now / 1000)
     const realTime = nowSec - 60 * 3600
     vi.stubGlobal('fetch', async (url: string) => {
+      if (url.includes('latest-prices')) {
+        return { ok: true, status: 200, json: async () => ({ historicalPrices: [{ time: nowSec - 600, value: { USD: 0 } }] }) }
+      }
       const before = Number(new URL(url).searchParams.get('before'))
       const row = before <= nowSec - 60 * 3600 + 3600 ? { time: realTime, value: { USD: 193.5 } } : { time: before - 600, value: { USD: 0 } }
       return { ok: true, status: 200, json: async () => ({ historicalPrices: [row] }) }
@@ -284,6 +287,43 @@ describe('snapshots', () => {
     const snap = await fetchParallelSnapshot(now)
     expect(snap.stale).toBe(true)
     expect(snap.observedAt).toBe(new Date(realTime * 1000).toISOString())
+  })
+
+  it('drops readings far outside the source range, such as a 128 hourly average', async () => {
+    const now = Date.parse('2026-12-15T06:00:00Z')
+    const t = Math.floor(now / 1000)
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        range: { max: '193.78', min: '191.93' },
+        historicalPrices: [
+          { time: t - 7200, value: { USD: 192.2 } },
+          { time: t - 3600, value: { USD: 128.2 } },
+        ],
+      }),
+    }))
+    const history = await getParallelHistory(now)
+    expect(history.points.map((p) => p.value.USD)).toEqual([192.2])
+    const snap = await fetchParallelSnapshot(now)
+    expect(snap.rates.find((r) => r.code === 'USD')?.rate).toBe(192.2)
+  })
+
+  it('falls back to the high of the reported range when no reading is usable', async () => {
+    const now = Date.parse('2026-12-15T06:00:00Z')
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        range: { max: '193.78', min: '191.93' },
+        historicalPrices: [{ time: Math.floor(now / 1000) - 600, value: { USD: 0 } }],
+      }),
+    }))
+    const history = await getParallelHistory(now)
+    expect(history.points).toHaveLength(1)
+    expect(history.points[0].value.USD).toBe(193.78)
+    expect(history.stale).toBe(true)
+    expect(history.error).toContain('high')
   })
 
   it('ignores newer points whose values are null', async () => {
