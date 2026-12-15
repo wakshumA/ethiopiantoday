@@ -18,7 +18,7 @@ export interface BlogPost {
 }
 
 export function getSiteUrl(): string {
-  return SITE_URL
+  return (process.env.NEXT_PUBLIC_SITE_URL || SITE_URL).replace(/\/+$/, '')
 }
 
 export function getAllPosts(): BlogPost[] {
