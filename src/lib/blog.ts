@@ -1,7 +1,7 @@
 import { marked } from 'marked'
 import sanitizeHtml from 'sanitize-html'
 import { readPublishedPosts } from '@/lib/drafts'
-import { SITE_URL } from '@/lib/site'
+import { getSiteUrl as getConfiguredSiteUrl } from '@/lib/site'
 
 export interface BlogPost {
   id: string
@@ -18,7 +18,7 @@ export interface BlogPost {
 }
 
 export function getSiteUrl(): string {
-  return SITE_URL
+  return getConfiguredSiteUrl()
 }
 
 export function getAllPosts(): BlogPost[] {

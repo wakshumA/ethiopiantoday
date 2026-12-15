@@ -1,0 +1,23 @@
+name: Generate Daily Manual X Rate Draft
+
+on:
+  schedule:
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  daily-x-rate-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate the source-dated rate draft
+        run: |
+          response=$(curl -sS -w "\n%{http_code}" -X POST "https://ethioexchangerate.com/api/cron/daily-x-post" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            --max-time 180)
+          http_code=$(printf '%s\n' "$response" | tail -n1)
+          body=$(printf '%s\n' "$response" | sed '$d')
+          printf 'HTTP status: %s\n%s\n' "$http_code" "$body"
+          if [ "$http_code" -ne 200 ]; then
+            exit 1
+          fi
