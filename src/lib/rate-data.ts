@@ -377,6 +377,16 @@ export async function getParallelHistory(now = Date.now()): Promise<ParallelHist
       }
 
       let points = filterParallelOutliers(Array.from(merged.values()))
+      // The feed can publish only zeros or nulls for days; walk back to its latest real reading.
+      for (let h = 42; h <= 168 && points.length === 0; h += 6) {
+        try {
+          points = filterParallelOutliers(
+            parseParallelPoints(await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec - h * 3600}&period=hourly`))
+          )
+        } catch {
+          // Keep trying older windows.
+        }
+      }
       if (points.length === 0) {
         const fallback = parseParallelPoints(await getJson(`${PARALLEL_SOURCE.api}?before=${nowSec}&count=300`))
         points = filterParallelOutliers(fallback)

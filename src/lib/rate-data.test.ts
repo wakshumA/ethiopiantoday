@@ -270,6 +270,22 @@ describe('snapshots', () => {
     expect(snap.observedAt).toBeNull()
   })
 
+  it('looks further back when recent source windows hold only zero prices', async () => {
+    const now = Date.parse('2026-12-15T06:00:00Z')
+    const nowSec = Math.floor(now / 1000)
+    const realTime = nowSec - 60 * 3600
+    vi.stubGlobal('fetch', async (url: string) => {
+      const before = Number(new URL(url).searchParams.get('before'))
+      const row = before <= nowSec - 60 * 3600 + 3600 ? { time: realTime, value: { USD: 193.5 } } : { time: before - 600, value: { USD: 0 } }
+      return { ok: true, status: 200, json: async () => ({ historicalPrices: [row] }) }
+    })
+    const history = await getParallelHistory(now)
+    expect(history.points[0]).toMatchObject({ time: realTime, value: { USD: 193.5 } })
+    const snap = await fetchParallelSnapshot(now)
+    expect(snap.stale).toBe(true)
+    expect(snap.observedAt).toBe(new Date(realTime * 1000).toISOString())
+  })
+
   it('ignores newer points whose values are null', async () => {
     const now = Date.parse('2026-12-13T10:00:00Z')
     const t = Math.floor(now / 1000)
