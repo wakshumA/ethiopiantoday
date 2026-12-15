@@ -41,7 +41,7 @@ Your website now has comprehensive SEO infrastructure:
 1. Go to [Google Search Console](https://search.google.com/search-console)
 2. Click **Add Property**
 3. Choose **URL Prefix** option
-4. Enter: `https://ethiopiantoday.com`
+4. Enter: `https://ethioexchangerate.com`
 5. Choose verification method:
    - **Recommended:** HTML meta tag
    - Alternative: HTML file upload
@@ -50,7 +50,7 @@ Your website now has comprehensive SEO infrastructure:
 ### Step 2: Submit Sitemap
 1. In Search Console, go to **Sitemaps**
 2. Click **Add/Test Sitemap**
-3. Enter: `https://ethiopiantoday.com/sitemap.xml`
+3. Enter: `https://ethioexchangerate.com/sitemap.xml`
 4. Click **Submit**
 
 ### Step 3: Monitor Indexing
@@ -63,7 +63,7 @@ Your website now has comprehensive SEO infrastructure:
 ### Update Environment Variables
 Add to your `.env.local` or deployment platform:
 ```
-NEXT_PUBLIC_SITE_URL=https://ethiopiantoday.com
+NEXT_PUBLIC_SITE_URL=https://ethioexchangerate.com
 ```
 
 ### Meta Descriptions for Pages

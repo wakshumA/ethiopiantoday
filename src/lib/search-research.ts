@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/lib/site'
+
 export type SearchObservation = {
   region: string
   geo: string
@@ -83,7 +85,7 @@ export function makeSuggestedXPost(observations: SearchObservation[]): string {
   const lead = `Google autocomplete (${regionCodes.join('/')}) surfaced `
   const sample = examples.length ? `“${examples.join('”; “')}”.` : 'exchange-rate and remittance topics.'
   const caveat = ' Suggestions, not search-volume rankings.'
-  const link = ' https://ethiopiantoday.com/exchange-rates'
+  const link = ` ${SITE_URL}/exchange-rates`
   const full = `${lead}${sample}${caveat}${link}`
   if (full.length <= 280) return full
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { ADMIN_COOKIE, verifySessionToken } from '@/lib/admin-session'
+import { SITE_URL } from '@/lib/site'
 
 // Rate limiting storage (in-memory, use Redis in production)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>()
@@ -138,7 +139,8 @@ export async function proxy(request: NextRequest) {
 
   // CORS Headers
   const allowedOrigins = [
-    'https://ethiopiantoday.com',
+    SITE_URL,
+    SITE_URL.replace('://', '://www.'),
     'http://localhost:3000',
     'http://localhost:3001',
   ]

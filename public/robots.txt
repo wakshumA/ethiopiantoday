@@ -21,4 +21,4 @@ Allow: /
 Crawl-delay: 1
 
 # Sitemap location
-Sitemap: https://ethiopiantoday.com/sitemap.xml
+Sitemap: https://ethioexchangerate.com/sitemap.xml

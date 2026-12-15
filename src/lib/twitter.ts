@@ -1,4 +1,5 @@
 import { TwitterApi } from 'twitter-api-v2';
+import { SITE_URL } from '@/lib/site';
 
 // Initialize Twitter client
 export function getTwitterClient() {
@@ -55,7 +56,7 @@ export async function postExchangeRateUpdate(rates: {
 💶 EUR: ${rates.eur.toFixed(2)} ETB
 💷 GBP: ${rates.gbp.toFixed(2)} ETB
 
-Source dates and rate details: https://ethiopiantoday.com/exchange-rates
+Source dates and rate details: ${SITE_URL}/exchange-rates
 #Ethiopia #ExchangeRate #ETB #Finance`;
 
   return postTweet(text);
@@ -67,7 +68,7 @@ export async function postEconomicNews(title: string, summary: string, url?: str
 
 ${summary}
 
-  ${url || 'https://ethiopiantoday.com/blog'}
+  ${url || `${SITE_URL}/blog`}
 
 #Ethiopia #Economy #News`;
 
@@ -79,7 +80,7 @@ ${summary}
 
 ${truncatedSummary}
 
-  ${url || 'https://ethiopiantoday.com/blog'}
+  ${url || `${SITE_URL}/blog`}
 
 #Ethiopia #Economy #News`;
   }

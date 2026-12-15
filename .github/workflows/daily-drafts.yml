@@ -25,4 +25,4 @@ jobs:
             exit 1
           fi
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://ethiopiantoday.com' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://ethioexchangerate.com' }}
