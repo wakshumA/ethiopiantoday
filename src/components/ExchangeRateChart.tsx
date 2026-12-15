@@ -11,8 +11,6 @@ interface ChartDataPoint {
 
 export default function ExchangeRateChart() {
   const [data, setData] = useState<ChartDataPoint[]>([]);
-  const [stale, setStale] = useState(false);
-  const [staleNote, setStaleNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState<'24h' | '12h' | '6h'>('24h');
   const [now, setNow] = useState(() => Date.now());
@@ -25,8 +23,6 @@ export default function ExchangeRateChart() {
         
         if (result.success && result.data) {
           setData(result.data);
-          setStale(Boolean(result.stale));
-          setStaleNote(typeof result.error === 'string' ? result.error : '');
           setNow(Date.now());
         }
       } catch (error) {
@@ -113,9 +109,6 @@ export default function ExchangeRateChart() {
         <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tabular-nums value-transition animate-fade-in-scale">
           USD/ETB · {filteredData[filteredData.length - 1]?.USD?.toFixed(2) || '—'} ETB
         </div>
-        {stale && staleNote && (
-          <p className="text-xs text-amber-700 dark:text-amber-400">{staleNote}</p>
-        )}
 
         <div className="flex flex-col xs:flex-row gap-2 w-full">
           {/* Time Range Selector */}
