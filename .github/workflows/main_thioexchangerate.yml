@@ -70,14 +70,7 @@ jobs:
               echo "App Service thioexchangerate was not found in the active subscription." >&2
               exit 1
             fi
-            available_runtimes=$(az webapp list-runtimes --os-type linux --runtime node --query "[].config" --output tsv)
-            node_runtime=$(printf '%s\n' "$available_runtimes" | awk -F: 'toupper($1) == "NODE" && ($2 + 0) >= 22' | sort -V | tail -n 1)
-            if [ -z "$node_runtime" ]; then
-              echo "No supported Linux Node.js runtime >=22 was returned by Azure:" >&2
-              printf '%s\n' "$available_runtimes" >&2
-              exit 1
-            fi
-            echo "Configuring App Service with supported runtime $node_runtime"
+            node_runtime="NODE:22-lts"
             az webapp config set \
               --resource-group "$resource_group" \
               --name thioexchangerate \
