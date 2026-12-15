@@ -70,15 +70,28 @@ jobs:
               echo "App Service thioexchangerate was not found in the active subscription." >&2
               exit 1
             fi
-            node_runtime="NODE:22-lts"
-            az webapp config set \
-              --resource-group "$resource_group" \
-              --name thioexchangerate \
-              --runtime "$node_runtime"
-            az webapp config appsettings set \
-              --resource-group "$resource_group" \
-              --name thioexchangerate \
-              --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false
+            changed=false
+            current_runtime=$(az webapp config show --resource-group "$resource_group" --name thioexchangerate --query linuxFxVersion --output tsv)
+            if [ "$current_runtime" != "NODE|22-lts" ]; then
+              az webapp config set \
+                --resource-group "$resource_group" \
+                --name thioexchangerate \
+                --runtime "NODE:22-lts"
+              changed=true
+            fi
+            scm_build=$(az webapp config appsettings list --resource-group "$resource_group" --name thioexchangerate --query "[?name=='SCM_DO_BUILD_DURING_DEPLOYMENT'].value | [0]" --output tsv)
+            oryx_build=$(az webapp config appsettings list --resource-group "$resource_group" --name thioexchangerate --query "[?name=='ENABLE_ORYX_BUILD'].value | [0]" --output tsv)
+            if [ "$scm_build" != "false" ] || [ "$oryx_build" != "false" ]; then
+              az webapp config appsettings set \
+                --resource-group "$resource_group" \
+                --name thioexchangerate \
+                --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false ENABLE_ORYX_BUILD=false
+              changed=true
+            fi
+            if [ "$changed" = "true" ]; then
+              echo "App Service configuration changed; waiting for the SCM container to restart."
+              sleep 180
+            fi
 
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
