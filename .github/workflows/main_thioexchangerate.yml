@@ -61,6 +61,24 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_91E77DC79713475B92ED66069D9C4D12 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_92C07AB0F5C747F9815F0ABD160D9711 }}
 
+      - name: Configure App Service for prebuilt Node.js deployment
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            resource_group=$(az webapp list --query "[?name=='thioexchangerate'].resourceGroup | [0]" --output tsv)
+            if [ -z "$resource_group" ]; then
+              echo "App Service thioexchangerate was not found in the active subscription." >&2
+              exit 1
+            fi
+            az webapp config set \
+              --resource-group "$resource_group" \
+              --name thioexchangerate \
+              --runtime "NODE:22"
+            az webapp config appsettings set \
+              --resource-group "$resource_group" \
+              --name thioexchangerate \
+              --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false
+
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
