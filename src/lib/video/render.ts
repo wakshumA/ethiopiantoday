@@ -68,7 +68,7 @@ export async function renderToolStatus() {
   let chromeOk = false
   try {
     const puppeteer = await import('puppeteer')
-    chromeOk = fs.existsSync(puppeteer.default.executablePath())
+    chromeOk = fs.existsSync(await puppeteer.default.executablePath())
   } catch {
     chromeOk = false
   }
