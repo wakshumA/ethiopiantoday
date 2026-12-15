@@ -1,6 +1,7 @@
 import { marked } from 'marked'
 import sanitizeHtml from 'sanitize-html'
 import { readPublishedPosts } from '@/lib/drafts'
+import { SITE_URL } from '@/lib/site'
 
 export interface BlogPost {
   id: string
@@ -17,7 +18,7 @@ export interface BlogPost {
 }
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://ethiopiantoday.com').replace(/\/+$/, '')
+  return SITE_URL
 }
 
 export function getAllPosts(): BlogPost[] {

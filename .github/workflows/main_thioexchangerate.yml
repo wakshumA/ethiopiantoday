@@ -23,19 +23,17 @@ jobs:
         with:
           node-version: '20.x'
 
-      - name: npm install and build
+      - name: Install dependencies and build standalone app
         run: |
           npm ci
-          npm run build --if-present
-      
-      - name: Create startup script
-        run: |
-          echo '#!/bin/sh' > startup.sh
-          echo 'npm start' >> startup.sh
-          chmod +x startup.sh
-        
-      - name: Zip artifact for deployment
-        run: zip -r release.zip .next node_modules public src package.json next.config.mjs startup.sh tsconfig.json next-env.d.ts tailwind.config.ts postcss.config.js
+          npm run build
+          mkdir -p .next/standalone/.next
+          cp -r public .next/standalone/public
+          cp -r .next/static .next/standalone/.next/static
+          cd .next/standalone
+          zip -qr "$GITHUB_WORKSPACE/release.zip" .
+          cd "$GITHUB_WORKSPACE"
+          ls -lh release.zip
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -56,9 +54,6 @@ jobs:
         with:
           name: node-app
       
-      - name: Unzip artifact for deployment
-        run: unzip release.zip
-      
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -73,4 +68,5 @@ jobs:
           app-name: 'thioexchangerate'
           slot-name: 'Production'
           package: release.zip
+          startup-command: 'node server.js'
           

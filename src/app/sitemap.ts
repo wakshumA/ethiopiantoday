@@ -2,12 +2,13 @@ import { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/blog'
 import { INDICATORS } from '@/lib/economy'
 import { NEWS_SECTIONS } from '@/lib/news-sections'
+import { SITE_URL } from '@/lib/site'
 
 // Articles published from the admin studio appear after the next regeneration.
 export const revalidate = 3600
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ethiopiantoday.com'
+  const baseUrl = SITE_URL
   const lastModified = new Date().toISOString().split('T')[0]
 
   const sectionEntries: MetadataRoute.Sitemap = NEWS_SECTIONS.map((s) => ({
