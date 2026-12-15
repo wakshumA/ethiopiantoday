@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import Background from '@/components/Background'
 import StructuredData from '@/components/StructuredData'
+import { SITE_URL } from '@/lib/site'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -17,6 +18,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Ethiopian Exchange Rates - Latest Official (NBE) & Parallel Rates | Ethiopian Today',
   description: 'Latest Ethiopian Birr exchange rates - official National Bank of Ethiopia (NBE) rates and reported parallel-market rates, each with its source and date. Compare USD, EUR, GBP to ETB with history charts, a currency converter, and economic news.',
   keywords: ['Ethiopian Birr', 'exchange rates', 'ETB', 'black market exchange rate', 'parallel market rate', 'USD to ETB', 'currency converter', 'NBE official rate', 'Ethiopian economic news', 'birr exchange', 'Ethiopia currency'],
@@ -26,12 +28,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://ethiopiantoday.com',
+    url: SITE_URL,
     title: 'Ethiopian Exchange Rates - Official (NBE) & Parallel Market Rates',
     description: 'Track official and reported parallel-market Birr exchange rates with source dates, history charts, and economic news. Free currency converter.',
     images: [
       {
-        url: 'https://ethiopiantoday.com/og-image.png',
+        url: `${SITE_URL}/og-image.png`,
         width: 1200,
         height: 630,
         alt: 'Ethiopian Exchange Rates'
@@ -66,10 +68,10 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Ethiopian Today - Exchange Rates & Economic News',
     description: 'Latest Ethiopian Birr exchange rates, with sources and dates, and economic news.',
-    images: ['https://ethiopiantoday.com/og-image.png'],
+    images: [`${SITE_URL}/og-image.png`],
   },
   alternates: {
-    canonical: 'https://ethiopiantoday.com',
+    canonical: SITE_URL,
     types: { 'application/rss+xml': '/feed.xml' },
   },
   verification: {
