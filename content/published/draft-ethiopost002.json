@@ -1,0 +1,18 @@
+{
+  "id": "official-rates-and-parallel-market-reports-need-context-ost002",
+  "title": "Official Rates and Parallel-Market Reports Need Context",
+  "excerpt": "Official exchange-rate data and third-party parallel-market reports come from different sources. Here is what to check before comparing them.",
+  "content": "## Different sources describe different markets\n\nThe National Bank of Ethiopia publishes official indicative exchange-rate information. A parallel-market tracker such as ethioblackmarket.com publishes third-party reports, which are not official bank rates and should not be presented as guaranteed offers [1][2].\n\n## Compare like with like\n\nA difference between two displayed prices does not, by itself, explain why the values differ. First check when each value was observed, which transaction it describes, and whether the source is a bank, regulator, or independent tracker. If the dates or transaction types do not match, the comparison may not describe the same market conditions [1][2].\n\n## Treat reports as references\n\nA tracker can help readers follow reported movement, but its quote may not be available to every person or in every location. Confirm an executable rate, payment method, fees, and recipient amount with the provider before acting. If a source has not published a fresh value, an older observation should be treated as historical rather than current.\n\nKeeping the source name and observation date beside each number makes comparisons more transparent. It also helps separate an official published rate from a reported market estimate. This article describes source differences and does not forecast rates or recommend a transaction.\n\n## Sources\n\n1. [Indicative exchange rates (accessed 2026-12-14)](https://nbe.gov.et/exchange/indicatives-rates/), National Bank of Ethiopia, 2026-12-14\n2. [Reported parallel-market tracker (accessed 2026-12-14)](https://ethioblackmarket.com/), ethioblackmarket.com, 2026-12-14",
+  "category": "Economic News",
+  "author": "Ethiopian Today",
+  "date": "2026-12-14T16:02:52.449Z",
+  "readTime": "2 min read",
+  "tags": [
+    "Exchange Rates",
+    "Parallel Market",
+    "NBE",
+    "Ethiopia"
+  ],
+  "featured": false,
+  "aiGenerated": false
+}

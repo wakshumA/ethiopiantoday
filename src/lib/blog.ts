@@ -1,6 +1,6 @@
 import { marked } from 'marked'
 import sanitizeHtml from 'sanitize-html'
-import { readPublishedPosts } from '@/lib/drafts'
+import { readPublishedPosts, readSeedPosts } from '@/lib/drafts'
 import { SITE_URL } from '@/lib/site'
 
 export interface BlogPost {
@@ -23,7 +23,7 @@ export function getSiteUrl(): string {
 
 export function getAllPosts(): BlogPost[] {
   const seen = new Set<string>()
-  return readPublishedPosts()
+  return [...readPublishedPosts(), ...readSeedPosts()]
     .filter((p) => p && typeof p.id === 'string' && typeof p.title === 'string')
     .filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

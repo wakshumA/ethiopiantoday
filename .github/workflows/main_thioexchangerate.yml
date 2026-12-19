@@ -29,6 +29,7 @@ jobs:
           npm run build
           mkdir -p .next/standalone/.next
           cp -r public .next/standalone/public
+          cp -r content .next/standalone/content
           cp -r .next/static .next/standalone/.next/static
           cd .next/standalone
           zip -qr "$GITHUB_WORKSPACE/release.zip" .

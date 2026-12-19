@@ -164,14 +164,14 @@ export function writePublishedPost(draftId: string, post: PublishedPost): 'creat
   }
 }
 
-export function readPublishedPosts(): PublishedPost[] {
+function readPostsFrom(dir: string): PublishedPost[] {
   try {
     return fs
-      .readdirSync(publishedDir())
+      .readdirSync(dir)
       .filter((f) => f.endsWith('.json'))
       .map((f) => {
         try {
-          return JSON.parse(fs.readFileSync(path.join(publishedDir(), f), 'utf-8')) as PublishedPost
+          return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')) as PublishedPost
         } catch {
           return null
         }
@@ -180,4 +180,13 @@ export function readPublishedPosts(): PublishedPost[] {
   } catch {
     return []
   }
+}
+
+export function readPublishedPosts(): PublishedPost[] {
+  return readPostsFrom(publishedDir())
+}
+
+// Articles committed to the repo; the deploy copies content/ next to server.js.
+export function readSeedPosts(): PublishedPost[] {
+  return readPostsFrom(path.join(process.cwd(), 'content', 'published'))
 }

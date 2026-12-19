@@ -1,0 +1,19 @@
+{
+  "id": "buying-and-selling-rates-how-to-read-a-bank-quote-ost001",
+  "title": "Buying and Selling Rates: How to Read a Bank Quote",
+  "excerpt": "Buying and selling rates describe different sides of a currency exchange. Learn which label applies before comparing a quote.",
+  "content": "## Start with the labels\n\nAn exchange-rate table may show buying and selling values from the institution's point of view. A buying value applies when the institution buys foreign currency; a selling value applies when it provides foreign currency to a customer. The Commercial Bank of Ethiopia publishes separate cash and transactional values, so compare the same transaction type rather than treating every number as interchangeable [1].\n\n## Check the transaction\n\nBefore using a quote, identify the currency pair and ask whether you are buying or selling the foreign currency. Then check whether the quote is for cash, a transfer, or another product. A rate intended for one transaction channel may not be the rate offered for another [1].\n\n## Check the source and date\n\nThe National Bank of Ethiopia publishes indicative exchange-rate information, while commercial banks publish their own rate schedules. The source and observation date help explain what a figure represents; the time a website fetched data is not necessarily the time the rate was observed [1][2].\n\nWhen comparing two quotes, match the currency, transaction direction, channel, and observation date as closely as possible. For an actual exchange or transfer, confirm the applicable rate and any charges directly with the provider. This guide explains rate labels; it is not financial advice.\n\n## Sources\n\n1. [Daily exchange rates (accessed 2026-12-14)](https://combanketh.et/cbeapi/daily-exchange-rates/), Commercial Bank of Ethiopia, 2026-12-14\n2. [Indicative exchange rates (accessed 2026-12-14)](https://nbe.gov.et/exchange/indicatives-rates/), National Bank of Ethiopia, 2026-12-14",
+  "category": "Exchange Rates",
+  "author": "Ethiopian Today",
+  "date": "2026-12-14T16:02:52.447Z",
+  "readTime": "2 min read",
+  "tags": [
+    "Exchange Rates",
+    "USD",
+    "Birr",
+    "CBE",
+    "NBE"
+  ],
+  "featured": false,
+  "aiGenerated": false
+}
