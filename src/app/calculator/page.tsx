@@ -3,6 +3,7 @@ import ExchangeCalculator from '@/components/ExchangeCalculator'
 export const metadata = {
   title: 'USD to ETB Currency Calculator - Ethiopian Today',
   description: 'Convert USD and Ethiopian Birr using the latest official and reported parallel-market rates.',
+  alternates: { canonical: '/calculator' },
 }
 
 export default function CalculatorPage() {

@@ -4,6 +4,7 @@ import Section from '@/components/Section'
 export const metadata = {
   title: 'Terms of Service - Ethiopian Today',
   description: 'Terms of Service for Ethiopian Today - Read our terms and conditions for using our exchange rate and economic news services.',
+  alternates: { canonical: '/terms' },
 }
 
 export default function TermsPage() {

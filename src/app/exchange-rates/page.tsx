@@ -15,6 +15,7 @@ const ExchangeRateChart = dynamic(() => import('@/components/ExchangeRateChart')
 export const metadata: Metadata = {
   title: 'Ethiopian Exchange Rates - Official and Parallel Market',
   description: 'View official Ethiopian Birr rates, reported parallel USD trends, compare remittance provider quotes, and explore NBE rate history.',
+  alternates: { canonical: '/exchange-rates' },
 }
 
 export default function ExchangeRatesPage() {

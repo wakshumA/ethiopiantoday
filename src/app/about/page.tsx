@@ -3,6 +3,7 @@ import Section from '@/components/Section'
 export const metadata = {
   title: 'About Us - Ethiopian Today',
   description: 'Learn about Ethiopian Today, your trusted source for Ethiopian Birr exchange rates and economic news.',
+  alternates: { canonical: '/about' },
 }
 
 export default function AboutPage() {

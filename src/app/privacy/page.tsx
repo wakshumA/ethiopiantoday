@@ -3,6 +3,7 @@ import Section from '@/components/Section'
 export const metadata = {
   title: 'Privacy Policy - Ethiopian Today',
   description: 'Privacy Policy for Ethiopian Today - Learn how we collect, use, and protect your data.',
+  alternates: { canonical: '/privacy' },
 }
 
 export default function PrivacyPage() {

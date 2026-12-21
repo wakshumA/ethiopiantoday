@@ -1,3 +1,9 @@
+export const metadata = {
+  title: 'Contact Us - Ethiopian Today',
+  description: 'Contact Ethiopian Today with questions about exchange rates, our services, or advertising.',
+  alternates: { canonical: '/contact' },
+}
+
 export default function ContactPage() {
   return (
     <div className="max-w-4xl mx-auto py-12">
