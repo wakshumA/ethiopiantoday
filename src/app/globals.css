@@ -36,6 +36,7 @@ html, body, #__next {
 
 body {
   @apply bg-[rgb(var(--bg))] text-[rgb(var(--fg))];
+  overflow-x: clip;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   transition: background-color 0.3s ease;
   /* Premium warm background with smooth transitions */

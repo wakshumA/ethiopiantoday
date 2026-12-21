@@ -45,7 +45,7 @@ export default function NewsletterSignup() {
           </div>
         </div>
         
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
             📧 Exchange Rate Updates by Email
           </h3>
@@ -61,7 +61,7 @@ export default function NewsletterSignup() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="email"
                   value={email}
@@ -69,7 +69,7 @@ export default function NewsletterSignup() {
                   placeholder="Enter your email"
                   required
                   disabled={status === 'loading'}
-                  className="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 text-sm"
+                  className="w-full min-w-0 sm:flex-1 px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 text-sm"
                 />
                 <button
                   type="submit"
